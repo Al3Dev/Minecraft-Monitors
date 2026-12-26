@@ -1,4 +1,4 @@
-# ⛏ Minecraft Monitor
+# ⛏ Minecraft Monitor  [![ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/Y8Y21BRQ8H)
 
 A Telegram bot and Mini App that watches a Minecraft Java server (built with Aternos in mind).
 It runs for free on Google Apps Script, so your computer can stay off.
