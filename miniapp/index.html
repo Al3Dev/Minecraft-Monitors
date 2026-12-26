@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>Minecraft Monitor</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root{--bg:var(--tg-theme-bg-color,#0e1628);--card:var(--tg-theme-secondary-bg-color,#18233d);--fg:var(--tg-theme-text-color,#fff);--dim:var(--tg-theme-hint-color,#8fa0c4);--g:#2fd67f;--r:#ff5c6c}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--fg);font:15px/1.45 system-ui,sans-serif;padding:16px;max-width:520px;margin:auto}
+.card{background:var(--card);border-radius:16px;padding:16px;margin-bottom:12px}
+h2{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--dim);margin-bottom:10px}
+#stato{font-size:30px;font-weight:800;display:flex;align-items:center;gap:10px}
+#punto{width:16px;height:16px;border-radius:50%;background:var(--dim)}
+.dim{color:var(--dim)}
+.riga{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 0}
+.due{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.due b{display:block;font-size:22px}
+#grafico{display:flex;align-items:flex-end;gap:8px;height:110px;margin-top:14px}
+#grafico div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;font-size:10px;color:var(--dim)}
+#grafico i{width:100%;background:var(--g);border-radius:5px 5px 2px 2px;min-height:2px;margin-bottom:5px}
+button{font:inherit;border:0;border-radius:10px;padding:9px 14px;background:var(--tg-theme-button-color,#2f6bff);color:var(--tg-theme-button-text-color,#fff);cursor:pointer}
+button.largo{width:100%;margin-bottom:12px}
+input[type=checkbox]{appearance:none;flex:none;width:46px;height:27px;border-radius:20px;background:#7779;position:relative;cursor:pointer}
+input[type=checkbox]:after{content:"";position:absolute;width:21px;height:21px;border-radius:50%;background:#fff;top:3px;left:3px;transition:.2s}
+input:checked{background:var(--g)!important}input:checked:after{left:22px!important}
+select{font:inherit;background:var(--bg);color:var(--fg);border:0;border-radius:8px;padding:6px 10px}
+#avviso{text-align:center;padding:40px 10px}
+</style>
+</head>
+<body>
+<div id="avviso">Loading…</div>
+<main id="app" hidden>
+  <section class="card"><h2 data-t="server"></h2><div id="stato"><span id="punto"></span><span id="testoStato"></span></div>
+    <div class="dim" id="dettagli"></div><div id="nomi"></div></section>
+  <button class="largo" id="copia"></button>
+  <section class="card"><h2 data-t="tempo"></h2><div class="due"><div><span class="dim" data-t="h24"></span><b id="oggi"></b></div><div><span class="dim" data-t="g7"></span><b id="sett"></b></div></div><div id="grafico"></div></section>
+  <section class="card"><h2 data-t="log"></h2><div id="log"></div></section>
+  <section class="card"><h2 data-t="opzioni"></h2><div id="opzioni"></div>
+    <label class="riga"><span data-t="lingua"></span><select id="lang"><option value="en">English</option><option value="it">Italiano</option></select></label></section>
+  <button class="largo" id="aggiorna"></button>
+</main>
+<script>
+const API = 'YOUR_APPS_SCRIPT_EXEC_URL';
+const T = {
+ en:{server:'Server',tempo:'Online time',h24:'Last 24 hours',g7:'Last 7 days',log:'Latest changes',opzioni:'Settings',lingua:'Language',stato:'Online/offline alerts',player:'Player join alerts',notte:'Silent at night (23-08)',report:'Daily report (21:00)',copia:'📋 Copy server address',copiato:'✅ Copied',aggiorna:'🔄 Refresh',giocatori:'Players',da:'for',vuoto:'No data yet.',nd:'Unavailable'},
+ it:{server:'Server',tempo:'Tempo online',h24:'Ultime 24 ore',g7:'Ultimi 7 giorni',log:'Ultimi cambi',opzioni:'Impostazioni',lingua:'Lingua',stato:'Avvisi online/offline',player:'Avvisi ingresso giocatori',notte:'Silenzioso di notte (23-08)',report:'Report giornaliero (21:00)',copia:'📋 Copia indirizzo server',copiato:'✅ Copiato',aggiorna:'🔄 Aggiorna',giocatori:'Giocatori',da:'da',vuoto:'Ancora nessun dato.',nd:'Non disponibile'}
+};
+const tg = window.Telegram && Telegram.WebApp;
+const $ = id => document.getElementById(id);
+const el = (tag, testo, classe) => { const e = document.createElement(tag); if (testo != null) e.textContent = testo; if (classe) e.className = classe; return e; };
+const durata = ms => { const m = Math.floor(ms/60000), h = Math.floor(m/60); return (h ? h+'h ' : '') + m%60 + 'm'; };
+let dati, t = T.en, occupato = false;
+
+async function carica(extra) {
+  if (occupato) return;
+  occupato = true; $('aggiorna').disabled = true;
+  try {
+    const r = await fetch(API, {method:'POST', body: JSON.stringify({app:true, initData: tg.initData, ...extra})});
+    const d = await r.json();
+    if (!d.ok) throw new Error(d.errore || 'Access denied. Open the app from your bot.');
+    dati = d; disegna();
+  } catch (e) {
+    $('avviso').hidden = false;
+    $('avviso').textContent = '⚠️ ' + e.message;
+    if (dati) disegna(true);
+  }
+  occupato = false; $('aggiorna').disabled = false;
+}
+
+function disegna(conErrore) {
+  const imp = dati.impostazioni, i = dati.info;
+  t = T[imp.lang];
+  $('avviso').hidden = !conErrore; $('app').hidden = false;
+  document.querySelectorAll('[data-t]').forEach(e => e.textContent = t[e.dataset.t]);
+  $('copia').textContent = t.copia; $('aggiorna').textContent = t.aggiorna; $('lang').value = imp.lang;
+
+  $('testoStato').textContent = i ? i.stato : t.nd;
+  $('punto').style.background = !i ? 'var(--dim)' : i.stato === 'ONLINE' ? 'var(--g)' : 'var(--r)';
+  const parti = [];
+  if (dati.da) parti.push(t.da + ' ' + durata(Date.now() - dati.da));
+  if (i && i.stato === 'ONLINE') parti.push(t.giocatori + ' ' + i.presenti + '/' + i.massimo, i.versione);
+  $('dettagli').textContent = parti.join(' · ');
+  $('nomi').replaceChildren(...((i && i.nomi) || []).map(n => el('div', '• ' + n)));
+
+  $('oggi').textContent = durata(dati.oggi.totale);
+  $('sett').textContent = durata(dati.settimana.totale);
+  const massimo = Math.max(1, ...dati.giorni.map(g => g.ms));
+  $('grafico').replaceChildren(...dati.giorni.map(g => {
+    const col = el('div'), barra = el('i');
+    barra.style.height = (g.ms / massimo * 80) + '%';
+    col.title = durata(g.ms); col.append(barra, el('span', g.giorno));
+    return col;
+  }));
+
+  $('log').replaceChildren(...(dati.log.length ? dati.log.map(r => {
+    const riga = el('div', null, 'riga');
+    riga.append(el('span', (r.stato === 'ONLINE' ? '🟢 ' : '🔴 ') + r.stato), el('span', r.quando, 'dim'));
+    return riga;
+  }) : [el('div', t.vuoto, 'dim')]));
+
+  $('opzioni').replaceChildren(...['stato','player','notte','report'].map(k => {
+    const riga = el('label', null, 'riga'), box = el('input');
+    box.type = 'checkbox'; box.checked = imp[k];
+    box.onchange = () => { tg.HapticFeedback.selectionChanged(); carica({chiave:k, valore:box.checked}); };
+    riga.append(el('span', t[k]), box);
+    return riga;
+  }));
+}
+
+$('aggiorna').onclick = () => carica();
+$('lang').onchange = e => carica({chiave:'lang', valore:e.target.value});
+$('copia').onclick = async () => {
+  try { await navigator.clipboard.writeText(dati.server); $('copia').textContent = t.copiato; }
+  catch { $('copia').textContent = dati.server; }
+  setTimeout(() => $('copia').textContent = t.copia, 2000);
+};
+
+if (tg && tg.initData) {
+  tg.ready(); tg.expand(); carica();
+  setInterval(() => { if (!document.hidden) carica(); }, 60000);
+} else {
+  $('avviso').textContent = '🔒 Open this app from your Telegram bot.';
+}
+</script>
+</body>
+</html>
