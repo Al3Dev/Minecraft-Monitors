@@ -17,7 +17,7 @@ const TESTI = {
     comandi: [['status', '📡 Server status'], ['players', '👥 Who is playing'],
       ['notifications', '🔔 Turn alerts on or off'], ['stats', '📊 Online time'],
       ['log', '📜 Latest changes'], ['ip', '🌐 Server address'],
-      ['language', '🗣 Change language'], ['help', '❓ Main menu']],
+      ['language', '🗣 Change language'], ['help', '❓ Main menu'], ['dnd', '🌙 Do not disturb']],
     avvio: '✅ Monitor is running!', menu: 'What do you want to do?',
     online: 'ONLINE', offline: 'OFFLINE', attive: '✅ ON', spente: '❌ OFF',
     errore: '⚠️ I can\'t check the server right now, try again shortly.',
@@ -29,14 +29,14 @@ const TESTI = {
     statistiche: 'Online time', oggi: 'Last 24 hours', settimana: 'Last 7 days',
     sessioni: 'Sessions', vuoto: 'The log is empty.', ultimi: 'Latest changes',
     indirizzo: 'Tap the address to copy it:', entrato: 'A player joined!',
-    aggiorna: '🔄 Refresh', apri: '📱 Open app', notte: 'Silent at night (23-08)', report: 'Daily report (21:00)', riepilogo: 'Today on your server', indietro: '⬅️ Menu', scegli: 'Choose your language:',
+    aggiorna: '🔄 Refresh', apri: '📱 Open app', notte: 'Do not disturb', inizio: 'From', fine: 'To', dndAiuto: 'Messages still arrive, but without sound.\nFor an exact time type: <code>/dnd 22:30 07:15</code>', dndErrore: '⚠️ Use: <code>/dnd 22:30 07:15</code> or <code>/dnd off</code>', report: 'Daily report (21:00)', riepilogo: 'Today on your server', indietro: '⬅️ Menu', scegli: 'Choose your language:',
     lingua: 'Language set to English.'
   },
   it: {
     comandi: [['stato', '📡 Stato del server'], ['giocatori', '👥 Chi sta giocando'],
       ['notifiche', '🔔 Attiva o disattiva avvisi'], ['statistiche', '📊 Tempo online'],
       ['log', '📜 Ultimi cambi'], ['ip', '🌐 Indirizzo del server'],
-      ['lingua', '🗣 Cambia lingua'], ['aiuto', '❓ Menu principale']],
+      ['lingua', '🗣 Cambia lingua'], ['aiuto', '❓ Menu principale'], ['nondisturbare', '🌙 Non disturbare']],
     avvio: '✅ Monitor attivo!', menu: 'Cosa vuoi fare?',
     online: 'ONLINE', offline: 'OFFLINE', attive: '✅ ATTIVE', spente: '❌ DISATTIVATE',
     errore: '⚠️ Ora non riesco a controllare il server, riprova tra poco.',
@@ -48,14 +48,14 @@ const TESTI = {
     statistiche: 'Tempo online', oggi: 'Ultime 24 ore', settimana: 'Ultimi 7 giorni',
     sessioni: 'Sessioni', vuoto: 'Il log è vuoto.', ultimi: 'Ultimi cambi',
     indirizzo: 'Tocca l\'indirizzo per copiarlo:', entrato: 'È entrato un giocatore!',
-    aggiorna: '🔄 Aggiorna', apri: '📱 Apri app', notte: 'Silenzioso di notte (23-08)', report: 'Report giornaliero (21:00)', riepilogo: 'Oggi sul tuo server', indietro: '⬅️ Menu', scegli: 'Scegli la lingua:',
+    aggiorna: '🔄 Aggiorna', apri: '📱 Apri app', notte: 'Non disturbare', inizio: 'Dalle', fine: 'Alle', dndAiuto: 'I messaggi arrivano comunque, ma senza suono.\nPer un orario preciso scrivi: <code>/nondisturbare 22:30 07:15</code>', dndErrore: '⚠️ Scrivi: <code>/nondisturbare 22:30 07:15</code> oppure <code>/nondisturbare off</code>', report: 'Report giornaliero (21:00)', riepilogo: 'Oggi sul tuo server', indietro: '⬅️ Menu', scegli: 'Scegli la lingua:',
     lingua: 'Lingua impostata: italiano.'
   }
 };
 
 const ALIAS = {
   stato: 'status', giocatori: 'players', notifiche: 'notifications',
-  statistiche: 'stats', lingua: 'language', aiuto: 'help', start: 'help'
+  statistiche: 'stats', lingua: 'language', aiuto: 'help', start: 'help', nondisturbare: 'dnd'
 };
 
 // ===== AVVIO E CONTROLLO =====
@@ -183,7 +183,7 @@ function avvisaGiocatori(info) {
 // ===== MESSAGGI DEL BOT E RICHIESTE DELLA MINI APP =====
 // Apri l'indirizzo /exec nel browser per vedere quale versione è pubblicata.
 function doGet() {
-  return ContentService.createTextOutput('Minecraft Monitor versione 5 - token ' + (TOKEN ? 'presente' : 'MANCANTE'));
+  return ContentService.createTextOutput('Minecraft Monitor versione 6 - token ' + (TOKEN ? 'presente' : 'MANCANTE'));
 }
 
 function doPost(e) {
@@ -216,8 +216,11 @@ function gestisci(u) {
     api('answerCallbackQuery', {callback_query_id: pulsante.id});
     premuto(pulsante.data, msg.message_id);
   } else if (msg.text) {
-    const c = msg.text.trim().split(/[\s@]/)[0].toLowerCase().replace('/', '');
-    invia(pagina(ALIAS[c] || c));
+    const parole = msg.text.trim().split(/\s+/);
+    const c = parole[0].split('@')[0].toLowerCase().replace('/', '');
+    const nome = ALIAS[c] || c;
+    if (nome === 'dnd' && parole.length > 1) return comandoDnd(parole.slice(1));
+    invia(pagina(nome));
   }
 }
 
@@ -274,6 +277,8 @@ function impostazioni() {
   const m = memoria();
   return {
     stato: m.getProperty('muto') !== 'si',
+    da: m.getProperty('dndDa') || '23:00',
+    a: m.getProperty('dndA') || '08:00',
     player: m.getProperty('avvisiGiocatori') === 'si',
     notte: m.getProperty('notte') === 'si',
     report: m.getProperty('report') === 'si',
@@ -287,6 +292,8 @@ function imposta(chiave, valore) {
   if (chiave === 'stato') m.setProperty('muto', si ? 'no' : 'si');
   if (chiave === 'player') m.setProperty('avvisiGiocatori', si ? 'si' : 'no');
   if (chiave === 'notte') m.setProperty('notte', si ? 'si' : 'no');
+  if (chiave === 'da' && orarioValido(valore)) m.setProperty('dndDa', completa(valore));
+  if (chiave === 'a' && orarioValido(valore)) m.setProperty('dndA', completa(valore));
   if (chiave === 'report') m.setProperty('report', si ? 'si' : 'no');
   if (chiave === 'lang' && TESTI[valore]) {
     m.setProperty('lingua', valore);
@@ -294,12 +301,42 @@ function imposta(chiave, valore) {
   }
 }
 
+// ===== NON DISTURBARE =====
+function orarioValido(v) { return /^([01]?\d|2[0-3]):[0-5]\d$/.test(String(v)); }
+function completa(v) { return ('0' + v).slice(-5); }
+function minuti(v) { const p = v.split(':'); return p[0] * 60 + Number(p[1]); }
+
+function sposta(v, delta) {
+  const m = (minuti(v) + delta + 1440) % 1440;
+  return completa(Math.floor(m / 60) + ':' + ('0' + m % 60).slice(-2));
+}
+
+function silenzioso() {
+  const i = impostazioni();
+  if (!i.notte) return false;
+  const ora = minuti(Utilities.formatDate(new Date(), FUSO, 'HH:mm'));
+  const da = minuti(i.da), a = minuti(i.a);
+  return da <= a ? ora >= da && ora < a : ora >= da || ora < a;   // anche a cavallo di mezzanotte
+}
+
+function comandoDnd(valori) {
+  if (valori[0].toLowerCase() === 'off') imposta('notte', false);
+  else if (valori.length === 2 && valori.every(orarioValido)) {
+    imposta('da', valori[0]);
+    imposta('a', valori[1]);
+    imposta('notte', true);
+  } else return invia({testo: testi().dndErrore});
+  invia(pagina('dnd'));
+}
+
 // I pulsanti aggiornano il messaggio invece di mandarne uno nuovo.
 function premuto(dato, idMessaggio) {
   const [azione, valore] = dato.split(':');
-  if (valore) imposta(azione, valore);
+  if ((azione === 'da' || azione === 'a') && valore) imposta(azione, sposta(impostazioni()[azione], Number(valore)));
+  else if (valore) imposta(azione, valore);
   if (azione === 'lang' && valore) return invia(menu('✅ ' + testi().lingua), idMessaggio);
-  const nome = ['stato', 'player', 'notte', 'report'].includes(azione) ? 'notifications' : azione;
+  const nome = ['stato', 'player', 'report'].includes(azione) ? 'notifications' :
+    ['notte', 'da', 'a'].includes(azione) ? 'dnd' : azione;
   invia(pagina(nome), idMessaggio);
 }
 
@@ -333,12 +370,24 @@ function pagina(nome) {
 
   if (nome === 'notifications') {
     const imp = impostazioni();
-    const voci = [['stato', t.avvisoStato], ['player', t.avvisoGiocatori], ['notte', t.notte], ['report', t.report]];
+    const voci = [['stato', t.avvisoStato], ['player', t.avvisoGiocatori], ['report', t.report]];
     return {
       testo: '🔔 <b>' + t.notifiche + '</b>\n\n' + voci.map(v =>
         v[1] + ': <b>' + (imp[v[0]] ? t.attive : t.spente) + '</b>').join('\n') + '\n\n' + t.domanda,
       tasti: voci.map(v => [tasto((imp[v[0]] ? '🔕 ' + t.disattiva : '🔔 ' + t.attiva) + ': ' + v[1],
-        v[0] + (imp[v[0]] ? ':off' : ':on'))]).concat([[indietro]])
+        v[0] + (imp[v[0]] ? ':off' : ':on'))]).concat([[tasto('🌙 ' + t.notte, 'dnd')], [indietro]])
+    };
+  }
+
+  if (nome === 'dnd') {
+    const i = impostazioni();
+    const riga = (chiave, etichetta) => [tasto('➖ 30m', chiave + ':-30'),
+      tasto(etichetta + ' ' + i[chiave], 'dnd'), tasto('➕ 30m', chiave + ':30')];
+    return {
+      testo: '🌙 <b>' + t.notte + '</b>: <b>' + (i.notte ? t.attive : t.spente) + '</b>\n🕒 ' +
+        i.da + ' → ' + i.a + '\n\n' + t.dndAiuto,
+      tasti: [riga('da', t.inizio), riga('a', t.fine),
+        [tasto(i.notte ? '🔔 ' + t.disattiva : '🌙 ' + t.attiva, 'notte:' + (i.notte ? 'off' : 'on'))], [indietro]]
     };
   }
 
@@ -371,8 +420,8 @@ function pagina(nome) {
 
 function menu(titolo) {
   const c = testi().comandi;
-  const b = i => tasto(c[i][1], ['status', 'players', 'notifications', 'stats', 'log', 'ip', 'language'][i]);
-  return {testo: '⛏ <b>Minecraft Monitor</b>\n\n' + titolo, tasti: [[{text: testi().apri, web_app: {url: URL_MINIAPP}}], [b(0), b(1)], [b(2)], [b(3), b(4)], [b(5), b(6)]]};
+  const b = i => tasto(c[i][1], ['status', 'players', 'notifications', 'stats', 'log', 'ip', 'language', 'help', 'dnd'][i]);
+  return {testo: '⛏ <b>Minecraft Monitors</b>\n\n' + titolo, tasti: [[{text: testi().apri, web_app: {url: URL_MINIAPP}}], [b(0), b(1)], [b(2)], [b(3), b(4)], [b(5), b(6)], [b(8)]]};
 }
 
 // ===== FUNZIONI DI SERVIZIO =====
@@ -418,8 +467,7 @@ function elenco(nomi) { return nomi.map(n => '\n• ' + pulisci(n)).join(''); }
 // Manda un messaggio, oppure modifica quello indicato.
 function invia(p, idMessaggio) {
   const dati = {chat_id: memoria().getProperty('chat'), text: p.testo, parse_mode: 'HTML'};
-  const ora = Number(Utilities.formatDate(new Date(), FUSO, 'H'));
-  if (memoria().getProperty('notte') === 'si' && (ora >= 23 || ora < 8)) dati.disable_notification = 'true';
+  if (silenzioso()) dati.disable_notification = 'true';
   if (p.tasti) dati.reply_markup = JSON.stringify({inline_keyboard: p.tasti});
   if (idMessaggio) dati.message_id = String(idMessaggio);
   api(idMessaggio ? 'editMessageText' : 'sendMessage', dati);

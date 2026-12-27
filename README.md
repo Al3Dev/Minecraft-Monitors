@@ -1,4 +1,4 @@
-# ⛏ Minecraft Monitor  [![ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/Y8Y21BRQ8H)
+# ⛏ Minecraft Monitors  [![ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/Y8Y21BRQ8H)
 
 A Telegram bot and Mini App that watches a Minecraft Java server (built with Aternos in mind).
 It runs for free on Google Apps Script, so your computer can stay off.
@@ -14,7 +14,8 @@ It runs for free on Google Apps Script, so your computer can stay off.
 - 📊 Online time and sessions (24 hours and 7 days)
 - 📜 History saved in Google Sheets
 - 📱 Telegram Mini App with chart and settings
-- 🔕 Silent night mode (23-08) and daily report (21:00)
+- 🌙 Do not disturb with custom hours
+- 🗓 Daily report (21:00)
 - 🇬🇧 🇮🇹 English (default) and Italian
 
 ## How it works
@@ -55,6 +56,12 @@ After changing the code, always publish a new version of the deployment.
 | `/ip` | `/ip` | Server address |
 | `/language` | `/lingua` | Change language |
 | `/help` | `/aiuto` | Main menu |
+| `/dnd` | `/nondisturbare` | Do not disturb hours |
+
+## Do not disturb
+
+Messages still arrive, but without sound. Set the hours from `/dnd` or the Mini App,
+or type `/dnd 22:30 07:15`. Use `/dnd off` to turn it off.
 
 ## Troubleshooting
 
