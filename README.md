@@ -23,7 +23,7 @@ It runs for free on Google Apps Script, so your computer can stay off.
 
 ## How it works
 
-1. A time-driven trigger checks the server every 2 minutes through [mcstatus.io](https://mcstatus.io).
+1. A time-driven trigger checks the server every minute through [mcstatus.io](https://mcstatus.io).
 2. A change is recorded only after 3 identical checks, to avoid false alerts.
 3. Each change is written to a Google Sheet and sent to Telegram.
 4. Commands reach the script through a Telegram webhook, protected by a random secret key.
@@ -94,7 +94,7 @@ or type `/dnd 22:30 07:15`. Use `/dnd off` to turn it off.
 
 ## Limits
 
-- Alerts arrive about 6 minutes after a change.
+- Alerts arrive about 3 minutes after a change.
 - Player names depend on what the server exposes.
 - Apps Script and mcstatus.io have their own free-usage limits.
 
@@ -103,7 +103,7 @@ or type `/dnd 22:30 07:15`. Use `/dnd off` to turn it off.
 ## 🇮🇹 Italiano
 
 Bot Telegram con Mini App che controlla un server Minecraft Java, pensato per Aternos.
-Gira gratis su Google Apps Script, anche a computer spento: controlla il server ogni 2 minuti,
+Gira gratis su Google Apps Script, anche a computer spento: controlla il server ogni minuto,
 segna un cambio dopo 3 controlli uguali, lo scrive in un foglio Google e ti avvisa su Telegram.
 
 **Installazione:** crea il bot con @BotFather, crea un foglio Google, incolla `apps-script/Code.gs`

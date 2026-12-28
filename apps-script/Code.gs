@@ -6,7 +6,6 @@ const TOKEN = PropertiesService.getScriptProperties().getProperty('TOKEN');
 const URL_APP = 'YOUR_APPS_SCRIPT_EXEC_URL';
 const URL_MINIAPP = 'YOUR_MINIAPP_URL';   // il sito Netlify
 const CHIAVE_PONTE = 'YOUR_BRIDGE_SECRET';   // uguale a BRIDGE_SECRET su Netlify
-const OGNI_MINUTI = 2;   // ogni quanto controllare il server
 const CONFERME = 3;   // controlli uguali di fila prima di segnare un cambio
 const FUSO = 'Europe/Rome';
 const REPO = 'https://github.com/Al3Dev/Minecraft-Monitors';
@@ -107,12 +106,7 @@ function aggiornaMenu() {
 function controlla() {
   const lock = LockService.getScriptLock();
   if (!lock.tryLock(1000)) return;
-  // Google non permette un timer di 2 minuti: parte ogni minuto e salta i giri in più.
-  // I 10 secondi di margine compensano i piccoli ritardi del timer.
-  const m = memoria();
-  const tocca = Date.now() - Number(m.getProperty('ultimoControllo') || 0) >= OGNI_MINUTI * 60000 - 10000;
-  if (tocca) m.setProperty('ultimoControllo', String(Date.now()));
-  const info = tocca && leggiServer();
+  const info = leggiServer();
   if (info) {
     registra(info);
     avvisaGiocatori(info);
@@ -137,7 +131,7 @@ function leggiRelease() {
 
 function controllaAggiornamenti() {
   const m = memoria();
-  if (Date.now() - Number(m.getProperty('releaseControllo') || 0) < 3600000) return;   // una volta l'ora
+  if (Date.now() - Number(m.getProperty('releaseControllo') || 0) < 2 * 60000 - 10000) return;   // ogni 2 minuti (con margine per il timer)
   m.setProperty('releaseControllo', String(Date.now()));
   try {
     const lista = leggiRelease();
@@ -238,7 +232,7 @@ function doGet(e) {
     return ContentService.createTextOutput(JSON.stringify({on: memoria().getProperty('afk') === 'si'}))
       .setMimeType(ContentService.MimeType.JSON);
   }
-  return ContentService.createTextOutput('Minecraft Monitor versione 14 - token ' + (TOKEN ? 'presente' : 'MANCANTE'));
+  return ContentService.createTextOutput('Minecraft Monitor versione 15 - token ' + (TOKEN ? 'presente' : 'MANCANTE'));
 }
 
 function doPost(e) {
