@@ -6,6 +6,7 @@ const TOKEN = PropertiesService.getScriptProperties().getProperty('TOKEN');
 const URL_APP = 'YOUR_APPS_SCRIPT_EXEC_URL';
 const URL_MINIAPP = 'YOUR_MINIAPP_URL';   // il sito Netlify
 const CHIAVE_PONTE = 'YOUR_BRIDGE_SECRET';   // uguale a BRIDGE_SECRET su Netlify
+const OGNI_MINUTI = 2;   // ogni quanto controllare il server
 const CONFERME = 3;   // controlli uguali di fila prima di segnare un cambio
 const FUSO = 'Europe/Rome';
 const REPO = 'https://github.com/Al3Dev/Minecraft-Monitors';
@@ -106,7 +107,12 @@ function aggiornaMenu() {
 function controlla() {
   const lock = LockService.getScriptLock();
   if (!lock.tryLock(1000)) return;
-  const info = leggiServer();
+  // Google non permette un timer di 2 minuti: parte ogni minuto e salta i giri in più.
+  // I 10 secondi di margine compensano i piccoli ritardi del timer.
+  const m = memoria();
+  const tocca = Date.now() - Number(m.getProperty('ultimoControllo') || 0) >= OGNI_MINUTI * 60000 - 10000;
+  if (tocca) m.setProperty('ultimoControllo', String(Date.now()));
+  const info = tocca && leggiServer();
   if (info) {
     registra(info);
     avvisaGiocatori(info);
@@ -232,7 +238,7 @@ function doGet(e) {
     return ContentService.createTextOutput(JSON.stringify({on: memoria().getProperty('afk') === 'si'}))
       .setMimeType(ContentService.MimeType.JSON);
   }
-  return ContentService.createTextOutput('Minecraft Monitor versione 13 - token ' + (TOKEN ? 'presente' : 'MANCANTE'));
+  return ContentService.createTextOutput('Minecraft Monitor versione 14 - token ' + (TOKEN ? 'presente' : 'MANCANTE'));
 }
 
 function doPost(e) {
