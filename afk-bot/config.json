@@ -1,0 +1,9 @@
+{
+  "host": "your-server.example.com",
+  "port": 25565,
+  "username": "AFKBot",
+  "auth": "offline",
+  "version": false,
+  "password": "",
+  "controlUrl": ""
+}

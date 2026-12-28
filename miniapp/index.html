@@ -6,114 +6,347 @@
 <title>Minecraft Monitors</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
-:root{--bg:var(--tg-theme-bg-color,#0e1628);--card:var(--tg-theme-secondary-bg-color,#18233d);--fg:var(--tg-theme-text-color,#fff);--dim:var(--tg-theme-hint-color,#8fa0c4);--g:#2fd67f;--r:#ff5c6c}
+:root{--fg:#f4f7ff;--dim:#a3afd0;--vetro:rgba(255,255,255,.07);--bordo:rgba(255,255,255,.14);--acc:#6d8dff;--g:#3ee89a;--r:#ff6b7d}
 *{box-sizing:border-box;margin:0;padding:0}
-body{background:var(--bg);color:var(--fg);font:15px/1.45 system-ui,sans-serif;padding:16px;max-width:520px;margin:auto}
-.card{background:var(--card);border-radius:16px;padding:16px;margin-bottom:12px}
-h2{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--dim);margin-bottom:10px}
-#stato{font-size:30px;font-weight:800;display:flex;align-items:center;gap:10px}
-#punto{width:16px;height:16px;border-radius:50%;background:var(--dim)}
+[hidden]{display:none!important}
+html{background:#070a18}
+body{color:var(--fg);font:15px/1.5 -apple-system,system-ui,sans-serif;min-height:100vh}
+/* sfondo con luci colorate: è ciò che il vetro sfoca */
+body:before,body:after{content:"";position:fixed;border-radius:50%;filter:blur(70px);z-index:-1;animation:deriva 18s ease-in-out infinite alternate}
+body:before{width:80vw;height:80vw;max-width:520px;max-height:520px;left:-20vw;top:-10vh;background:#3552ff88}
+body:after{width:75vw;height:75vw;max-width:480px;max-height:480px;right:-25vw;bottom:-5vh;background:#12c98a66}
+@keyframes deriva{to{transform:translate(8vw,6vh) scale(1.15)}}
+@media(prefers-reduced-motion:reduce){body:before,body:after{animation:none}}
+.vetro,.card,aside{background:linear-gradient(150deg,rgba(255,255,255,.11),rgba(255,255,255,.04));border:1px solid var(--bordo);box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 10px 30px rgba(0,0,0,.25);-webkit-backdrop-filter:blur(22px) saturate(170%);backdrop-filter:blur(22px) saturate(170%)}
+header{position:sticky;top:10px;z-index:3;margin:10px 12px 0;border-radius:20px;display:flex;align-items:center;gap:10px;padding:9px 12px}
+.marchio{font-weight:700;flex:1;white-space:nowrap}.marchio b{color:var(--g);font-family:ui-monospace,monospace;margin-right:7px}
+.pillola{font-size:11px;font-weight:700;border:1px solid var(--bordo);border-radius:20px;padding:3px 10px;display:flex;gap:6px;align-items:center}
+.punto{width:8px;height:8px;border-radius:50%;background:var(--dim);box-shadow:0 0 10px currentColor}
+aside{position:fixed;z-index:5;top:10px;bottom:10px;left:10px;width:232px;border-radius:26px;padding:16px 10px;transform:translateX(-120%);transition:transform .3s cubic-bezier(.3,1.2,.5,1);background-color:rgba(12,17,38,.78);overflow-y:auto}
+aside.aperto{transform:none}
+aside .marchio{padding:4px 12px 16px;display:block}
+nav button{display:flex;align-items:center;gap:12px;width:100%;background:none;color:var(--dim);border:1px solid transparent;border-radius:15px;padding:11px 12px;margin-bottom:3px;font-weight:600;text-align:left;box-shadow:none}
+nav button.attiva{color:#fff;background:linear-gradient(135deg,rgba(109,141,255,.45),rgba(109,141,255,.15));border-color:var(--bordo);box-shadow:inset 0 1px 0 rgba(255,255,255,.25)}
+nav svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#velo{position:fixed;inset:0;background:#0008;z-index:4}
+#apri{background:var(--vetro);padding:6px 11px;border-radius:12px;font-size:18px;line-height:1.2}
+main{padding:18px 12px 30px;max-width:860px;margin:auto}
+h1{font-size:25px;letter-spacing:-.02em;margin:0 4px 14px}
+h2{font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:var(--dim);margin-bottom:10px}
+.card{border-radius:24px;padding:18px;margin-bottom:12px}
+.griglia{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-bottom:12px}.griglia .card{margin:0;padding:15px}
+.griglia b{display:block;font-size:22px;overflow-wrap:anywhere}.griglia small{color:var(--dim)}
+.eroe{position:relative;overflow:hidden}.eroe:before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 90% 0,var(--tinta,transparent),transparent 65%);opacity:.3;pointer-events:none}
+#stato{font-size:40px;font-weight:800;letter-spacing:-.02em;line-height:1.15}
+.gettoni{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}.gettoni span{background:var(--vetro);border:1px solid var(--bordo);border-radius:20px;padding:3px 11px;font-size:13px}
+.barra{height:8px;border-radius:9px;background:#ffffff1a;overflow:hidden;margin-top:8px}.barra i{display:block;height:100%;background:var(--g)}
 .dim{color:var(--dim)}
-.riga{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 0}
-.due{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.due b{display:block;font-size:22px}
-#grafico{display:flex;align-items:flex-end;gap:8px;height:110px;margin-top:14px}
-#grafico div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;font-size:10px;color:var(--dim)}
-#grafico i{width:100%;background:var(--g);border-radius:5px 5px 2px 2px;min-height:2px;margin-bottom:5px}
-button{font:inherit;border:0;border-radius:10px;padding:9px 14px;background:var(--tg-theme-button-color,#2f6bff);color:var(--tg-theme-button-text-color,#fff);cursor:pointer}
-button.largo{width:100%;margin-bottom:12px}
-input[type=checkbox]{appearance:none;flex:none;width:46px;height:27px;border-radius:20px;background:#7779;position:relative;cursor:pointer}
-input[type=checkbox]:after{content:"";position:absolute;width:21px;height:21px;border-radius:50%;background:#fff;top:3px;left:3px;transition:.2s}
-input:checked{background:var(--g)!important}input:checked:after{left:22px!important}
-select,input[type=time]{font:inherit;background:var(--bg);color:var(--fg);border:0;border-radius:8px;padding:6px 10px}
-#avviso{text-align:center;padding:40px 10px}
+.riga{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid rgba(255,255,255,.09)}
+.riga:last-child{border-bottom:0}.riga span:last-child{text-align:right}
+.campo{display:block;margin-bottom:12px}.campo span{display:block;color:var(--dim);font-size:13px;margin-bottom:5px}
+input,select{font:inherit;background:rgba(0,0,0,.28);color:var(--fg);border:1px solid var(--bordo);border-radius:13px;padding:10px 12px;color-scheme:dark}
+option{background:#141b30}
+.campo input,.campo select{width:100%}
+input[type=checkbox]{appearance:none;flex:none;width:50px;height:29px;padding:0;border-radius:20px;background:#ffffff24;position:relative;cursor:pointer}
+input[type=checkbox]:after{content:"";position:absolute;width:23px;height:23px;border-radius:50%;background:#fff;top:2px;left:2px;transition:left .25s;box-shadow:0 2px 6px #0006}
+input:checked{background:var(--g)!important}input:checked:after{left:23px}
+button{font:inherit;font-weight:600;border:1px solid var(--bordo);border-radius:15px;padding:11px 16px;background:linear-gradient(160deg,#7d9bff,#4c6cf0);color:#fff;cursor:pointer;box-shadow:inset 0 1px 0 rgba(255,255,255,.35)}
+button:active{transform:scale(.98)}button.secondario{background:var(--vetro)}button.largo{width:100%;margin-bottom:10px}button:disabled{opacity:.5}
+.grafico{display:flex;align-items:flex-end;gap:8px;height:150px}.grafico.mini{height:90px}
+.grafico div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;font-size:10px;color:var(--dim)}
+.grafico i{width:100%;background:linear-gradient(#5cffb2,#1fb374);border-radius:8px;min-height:3px;margin-bottom:5px;box-shadow:inset 0 1px 0 #fff8}
+#avviso{text-align:center;padding:30px 16px}
+.testa{display:flex;align-items:center;gap:14px}.testa .logo{flex:none;width:50px;height:50px;border-radius:16px;background:#5865f2;display:grid;place-items:center;box-shadow:inset 0 1px 0 #fff6}
+.testa svg{width:26px;height:26px;fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.testa b{display:block;font-size:17px}.testa small{color:var(--dim)}
+.scelte{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.scelte button{display:flex;align-items:center;gap:8px;padding:7px 13px;border-radius:20px;background:var(--vetro);font-size:14px;box-shadow:none;color:var(--dim)}
+.scelte button.attiva{color:#fff;background:#5865f255;border-color:#8b95ff}
+.scelte button.attiva:after{content:"✓"}
+.scelte i{width:10px;height:10px;border-radius:50%}
+@media(min-width:780px){aside{transform:none}header,main{margin-left:262px;margin-right:16px}#apri,#velo{display:none!important}.griglia{grid-template-columns:repeat(4,1fr)}}
+/* animazioni */
+@keyframes entra{from{opacity:0;transform:translateY(16px) scale(.98)}}
+@keyframes cresci{from{transform:scaleY(0)}}
+@keyframes gira{to{transform:rotate(360deg)}}
+@keyframes scorri{from{transform:translateX(-100%)}to{transform:translateX(350%)}}
+@keyframes pulsa{50%{opacity:.4;transform:scale(.75)}}
+@keyframes scivola{from{opacity:0;transform:translateX(-14px)}}
+section.entra>*,section.entra .griglia>.card{animation:entra .45s cubic-bezier(.2,.8,.3,1) backwards}
+section.entra>:nth-child(2){animation-delay:.05s}section.entra>:nth-child(3){animation-delay:.1s}section.entra>:nth-child(4){animation-delay:.15s}section.entra>:nth-child(n+5){animation-delay:.2s}
+section.entra>.griglia{animation:none}
+section.entra .griglia>:nth-child(2){animation-delay:.08s}section.entra .griglia>:nth-child(3){animation-delay:.12s}section.entra .griglia>:nth-child(4){animation-delay:.16s}
+.grafico i{transform-origin:bottom}section.entra .grafico i{animation:cresci .7s .2s cubic-bezier(.2,.9,.3,1.2) backwards}
+.barra i{width:0;transition:width .8s cubic-bezier(.2,.8,.3,1)}
+aside.aperto nav button{animation:scivola .3s backwards}
+aside.aperto nav button:nth-child(2){animation-delay:.03s}aside.aperto nav button:nth-child(3){animation-delay:.06s}aside.aperto nav button:nth-child(4){animation-delay:.09s}aside.aperto nav button:nth-child(5){animation-delay:.12s}aside.aperto nav button:nth-child(6){animation-delay:.15s}aside.aperto nav button:nth-child(7){animation-delay:.18s}
+#velo{animation:appari .3s}@keyframes appari{from{opacity:0}}
+button{transition:transform .15s,opacity .2s,background .2s}
+.punto.vivo{animation:pulsa 1.6s ease-in-out infinite}
+#avviso.carico{position:fixed;inset:0;display:grid;grid-template-rows:96px auto;gap:18px;justify-content:center;align-content:center;justify-items:center;align-items:center;padding:0}
+#avviso.carico:before,#avviso.carico:after{grid-area:1/1;box-sizing:border-box;border-radius:50%}
+#avviso.carico:before{content:"</>";width:76px;height:76px;line-height:76px;font:700 22px/76px ui-monospace,monospace;color:var(--g);background:var(--vetro)}
+#avviso.carico:after{content:"";width:96px;height:96px;border:3px solid transparent;border-top-color:var(--acc);border-right-color:var(--g);animation:gira .9s linear infinite}
+#progresso{position:fixed;top:0;left:0;right:0;height:3px;z-index:6;overflow:hidden;opacity:0;transition:opacity .25s;pointer-events:none}
+#progresso.attivo{opacity:1}
+#progresso i{display:block;width:30%;height:100%;border-radius:9px;background:linear-gradient(90deg,var(--acc),var(--g))}
+#progresso.attivo i{animation:scorri 1s ease-in-out infinite}
+#aggiorna.lavora:after{content:"";display:inline-block;width:14px;height:14px;margin-left:9px;vertical-align:-2px;border-radius:50%;border:2px solid #fff5;border-top-color:#fff;animation:gira .7s linear infinite}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
-<div id="avviso">Loading…</div>
-<main id="app" hidden>
-  <section class="card"><h2 data-t="server"></h2><div id="stato"><span id="punto"></span><span id="testoStato"></span></div>
-    <div class="dim" id="dettagli"></div><div id="nomi"></div></section>
-  <button class="largo" id="copia"></button>
-  <section class="card"><h2 data-t="tempo"></h2><div class="due"><div><span class="dim" data-t="h24"></span><b id="oggi"></b></div><div><span class="dim" data-t="g7"></span><b id="sett"></b></div></div><div id="grafico"></div></section>
-  <section class="card"><h2 data-t="log"></h2><div id="log"></div></section>
-  <section class="card"><h2 data-t="opzioni"></h2><div id="opzioni"></div>
-    <label class="riga"><span data-t="inizio"></span><input type="time" id="da"></label>
-    <label class="riga"><span data-t="fine"></span><input type="time" id="a"></label>
-    <label class="riga"><span data-t="lingua"></span><select id="lang"><option value="en">English</option><option value="it">Italiano</option></select></label></section>
-  <button class="largo" id="aggiorna"></button>
+<div id="progresso"><i></i></div>
+<div id="avviso" class="carico">Loading…</div>
+<div id="app" hidden>
+<aside id="menu"><div class="marchio"><b>&lt;/&gt;</b>Monitors</div><nav id="nav"></nav></aside>
+<div id="velo" hidden></div>
+<header class="vetro"><button id="apri" aria-label="Menu">☰</button><div class="marchio">Minecraft Monitors</div><div class="pillola"><span class="punto" id="punto"></span><span id="pillola"></span></div></header>
+<main>
+  <section data-s="home">
+    <div class="card eroe" id="eroe"><h2>Server</h2><div id="stato"></div><div class="dim" id="dettagli"></div><div class="gettoni" id="nomi"></div></div>
+    <div class="griglia" id="riquadri"></div>
+    <div class="card"><h2 data-t="disp"></h2><b id="percento"></b><div class="barra"><i id="barra"></i></div></div>
+    <div class="card"><h2 data-t="g7"></h2><div class="grafico mini" id="mini"></div></div>
+    <div class="card"><h2 data-t="sistema"></h2><div id="sistema"></div></div>
+    <button class="largo" id="copia"></button></section>
+  <section data-s="stat"><h1 data-t="stat"></h1>
+    <div class="card"><h2 data-t="g7"></h2><div class="grafico" id="grafico"></div></div>
+    <div class="card" id="numeri"></div></section>
+  <section data-s="storico"><h1 data-t="storico"></h1><div class="card" id="log"></div></section>
+  <section data-s="avvisi"><h1 data-t="avvisi"></h1>
+    <div class="card" id="opzioni"></div>
+    <div class="card"><h2 data-t="notte"></h2><div id="boxNotte"></div>
+      <label class="riga"><span data-t="inizio"></span><input type="time" id="da"></label>
+      <label class="riga"><span data-t="fine"></span><input type="time" id="a"></label></div></section>
+  <section data-s="discord"><h1>Discord</h1>
+    <div class="card testa"><div class="logo"><svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-8 8H4l2-3a8 8 0 1 1 15-5M9 12h.01M15 12h.01"/></svg></div><div><b id="titoloDiscord"></b><small id="sottoDiscord"></small></div></div>
+    <div class="card"><h2 data-t="conn"></h2><p id="statoDiscord"></p>
+      <label class="campo"><span data-t="modo"></span><select id="modo"><option value="webhook">Webhook</option><option value="bot">Bot</option></select></label>
+      <div id="guidaBot"><label class="campo"><span data-t="token"></span><input type="password" id="tokenBot" autocomplete="off"></label>
+        <button id="collegaBot" data-t="collega"></button> <button class="secondario" id="scollegaBot" data-t="scollega"></button>
+        <p id="statoBot"></p><button class="secondario" id="invito" data-t="invita"></button>
+        <p class="dim" data-t="botPassi"></p></div>
+      <div id="guidaHook"><label class="campo"><span data-t="hook"></span><input type="password" id="hook" autocomplete="off" placeholder="https://discord.com/api/webhooks/..."></label>
+      <button id="collega" data-t="collega"></button> <button class="secondario" id="scollega" data-t="scollega"></button></div></div>
+    <div id="soloDiscord">
+      <div class="card"><h2 data-t="rComandi"></h2><p class="dim" data-t="rComandiAiuto"></p><div class="scelte" id="ruoliComandi"></div></div>
+      <div class="card"><h2 data-t="rPing"></h2><p class="dim" data-t="rPingAiuto"></p><div class="scelte" id="ruoliPing"></div></div>
+      <button class="largo secondario" id="aggiornaRuoli" data-t="aggRuoli"></button>
+      <div class="card"><h2 data-t="opzioni"></h2>
+        <label class="campo"><span data-t="canale"></span><select id="canale"><option value="telegram">Telegram</option><option value="discord">Discord</option><option value="both" data-t="entrambi"></option></select></label>
+        <label class="campo"><span data-t="menzione"></span><select id="menzione"><option value="">—</option><option value="here">@here</option><option value="everyone">@everyone</option></select></label>
+        <label class="campo"><span data-t="nome"></span><input id="nomeDiscord" maxlength="40" placeholder="Minecraft Monitors"></label>
+        <div id="boxPannello"></div><p class="dim" data-t="pannelloAiuto"></p></div>
+      <button class="largo" id="prova" data-t="prova"></button></div></section>
+  <section data-s="server"><h1>Server</h1>
+    <div class="card">
+      <label class="campo"><span data-t="indirizzo"></span><input id="server" autocomplete="off" autocapitalize="off"></label>
+      <label class="campo"><span data-t="conf"></span><input type="number" id="conferme" min="1" max="10"></label>
+      <button id="salva" data-t="salva"></button></div>
+    <div class="card"><label class="campo"><span data-t="lingua"></span><select id="lang"><option value="en">English</option><option value="it">Italiano</option></select></label></div>
+    <button class="largo secondario" id="github" data-t="github"></button></section>
+  <section data-s="afk"><h1 data-t="afk"></h1>
+    <div class="card"><div id="boxAfk"></div><p class="dim" id="vistoAfk"></p></div>
+    <div class="card dim" data-t="afkAiuto"></div></section>
+  <button class="largo secondario" id="aggiorna" data-t="aggiorna"></button>
 </main>
+</div>
 <script>
 const API = 'YOUR_APPS_SCRIPT_EXEC_URL';
+const SCHEDE = ['home','stat','storico','avvisi','discord','server','afk'];
 const T = {
- en:{server:'Server',tempo:'Online time',h24:'Last 24 hours',g7:'Last 7 days',log:'Latest changes',opzioni:'Settings',lingua:'Language',stato:'Online/offline alerts',player:'Player join alerts',notte:'Do not disturb',inizio:'From',fine:'To',report:'Daily report (21:00)',copia:'📋 Copy server address',copiato:'✅ Copied',aggiorna:'🔄 Refresh',giocatori:'Players',da:'for',vuoto:'No data yet.',nd:'Unavailable'},
- it:{server:'Server',tempo:'Tempo online',h24:'Ultime 24 ore',g7:'Ultimi 7 giorni',log:'Ultimi cambi',opzioni:'Impostazioni',lingua:'Lingua',stato:'Avvisi online/offline',player:'Avvisi ingresso giocatori',notte:'Non disturbare',inizio:'Dalle',fine:'Alle',report:'Report giornaliero (21:00)',copia:'📋 Copia indirizzo server',copiato:'✅ Copiato',aggiorna:'🔄 Aggiorna',giocatori:'Giocatori',da:'da',vuoto:'Ancora nessun dato.',nd:'Non disponibile'}
+ en:{aggiornamenti:'New version alerts',github:'💻 Project on GitHub',rComandi:'Who can use commands',rComandiAiuto:'Administrators always can. /setup and /server stay for administrators only.',rPing:'Roles to ping',rPingAiuto:'Pinged when the server goes online or offline.',aggRuoli:'🔄 Reload roles',rVuoto:'Connect the bot and type /setup in your Discord server to see its roles.',rErr:'⚠️ Could not read the roles, code',rVecchio:'Update the Google script to choose roles.',home:'Home',token:'Discord bot token',botNo:'Paste the token and press Connect.',botPronto:'✅ Bot configured. Invite it, then type /setup.',botAttivo:'✅ Bot active in your server.',botErr:'⚠️ Setup failed, code',botErrToken:'⚠️ This does not look like a bot token.',modo:'Method',invita:'➕ Invite the bot',botPassi:'1) Create the bot at discord.com/developers and copy its token. 2) Paste it here. 3) Invite it, drag its role to the top in Server settings → Roles, then type /setup in the alerts channel.',disp:'Online in the last 24 hours',sistema:'System',versione:'Version',ultimo:'Last change',oggiS:'Sessions today',avvisiS:'Alerts',on:'On',off:'Off',stat:'Statistics',storico:'History',avvisi:'Alerts',discord:'Discord',server:'Settings',afk:'AFK bot',h24:'Last 24 hours',g7:'Last 7 days',sessioni:'Sessions',media:'Daily average',copia:'📋 Copy server address',copiato:'✅ Copied',aggiorna:'🔄 Refresh',giocatori:'Players',da:'for',vuoto:'No data yet.',nd:'Unavailable',stato:'Online/offline alerts',player:'Player join alerts',report:'Daily report (21:00)',notte:'Do not disturb',attivo:'Enabled',inizio:'From',fine:'To',conn:'Connection',hook:'Webhook URL',collega:'Connect',scollega:'Disconnect',si:'✅ Connected',no:'❌ Not connected',problema:'⚠️ Last message refused, code',coda:'waiting to be sent',opzioni:'Options',canale:'Send alerts to',entrambi:'Both',menzione:'Mention on status change',nome:'Sender name',pannello:'Live status panel',pannelloAiuto:'One Discord message that stays updated with the server status.',prova:'🧪 Send test message',inviato:'Test sent.',indirizzo:'Server address (host:port)',conf:'Checks before an alert (1-10)',salva:'💾 Save',lingua:'Language',errore:'Not accepted. Check the value.',afkVisto:'Bot last seen',afkMai:'The bot has never connected.',afkAiuto:'For your own host only. Run the AFK bot program on a computer, then send /afk to the Telegram bot to get its control address.'},
+ it:{aggiornamenti:'Avvisi nuove versioni',github:'💻 Progetto su GitHub',rComandi:'Chi può usare i comandi',rComandiAiuto:'Gli amministratori possono sempre. /setup e /server restano solo per gli amministratori.',rPing:'Ruoli da pingare',rPingAiuto:'Menzionati quando il server va online o offline.',aggRuoli:'🔄 Ricarica i ruoli',rVuoto:'Collega il bot e scrivi /setup nel tuo server Discord per vedere i ruoli.',rErr:'⚠️ Non riesco a leggere i ruoli, codice',rVecchio:'Aggiorna lo script Google per scegliere i ruoli.',home:'Home',token:'Token del bot Discord',botNo:'Incolla il token e premi Collega.',botPronto:'✅ Bot configurato. Invitalo, poi scrivi /setup.',botAttivo:'✅ Bot attivo nel tuo server.',botErr:'⚠️ Configurazione non riuscita, codice',botErrToken:'⚠️ Questo non sembra un token di un bot.',modo:'Metodo',invita:'➕ Invita il bot',botPassi:'1) Crea il bot su discord.com/developers e copia il token. 2) Incollalo qui. 3) Invitalo, trascina il suo ruolo in alto in Impostazioni server → Ruoli, poi scrivi /setup nel canale degli avvisi.',disp:'Online nelle ultime 24 ore',sistema:'Sistema',versione:'Versione',ultimo:'Ultimo cambio',oggiS:'Sessioni 24 ore',avvisiS:'Avvisi',on:'Attivi',off:'Spenti',stat:'Statistiche',storico:'Storico',avvisi:'Avvisi',discord:'Discord',server:'Impostazioni',afk:'Bot AFK',h24:'Ultime 24 ore',g7:'Ultimi 7 giorni',sessioni:'Sessioni',media:'Media al giorno',copia:'📋 Copia indirizzo server',copiato:'✅ Copiato',aggiorna:'🔄 Aggiorna',giocatori:'Giocatori',da:'da',vuoto:'Ancora nessun dato.',nd:'Non disponibile',stato:'Avvisi online/offline',player:'Avvisi ingresso giocatori',report:'Report giornaliero (21:00)',notte:'Non disturbare',attivo:'Attivo',inizio:'Dalle',fine:'Alle',conn:'Collegamento',hook:'URL del webhook',collega:'Collega',scollega:'Scollega',si:'✅ Collegato',no:'❌ Non collegato',problema:'⚠️ Ultimo messaggio rifiutato, codice',coda:'in attesa di invio',opzioni:'Opzioni',canale:'Manda gli avvisi su',entrambi:'Entrambi',menzione:'Menzione al cambio di stato',nome:'Nome del mittente',pannello:'Pannello di stato dal vivo',pannelloAiuto:'Un solo messaggio su Discord sempre aggiornato con lo stato del server.',prova:'🧪 Invia messaggio di prova',inviato:'Prova inviata.',indirizzo:'Indirizzo server (host:porta)',conf:'Controlli prima di avvisare (1-10)',salva:'💾 Salva',lingua:'Lingua',errore:'Non accettato. Controlla il valore.',afkVisto:'Ultimo contatto del bot',afkMai:'Il bot non si è mai collegato.',afkAiuto:'Solo per un tuo hosting. Avvia il programma del bot AFK su un computer, poi scrivi /afk al bot Telegram per avere il suo indirizzo di controllo.'}
 };
 const tg = window.Telegram && Telegram.WebApp;
 const $ = id => document.getElementById(id);
 const el = (tag, testo, classe) => { const e = document.createElement(tag); if (testo != null) e.textContent = testo; if (classe) e.className = classe; return e; };
 const durata = ms => { const m = Math.floor(ms/60000), h = Math.floor(m/60); return (h ? h+'h ' : '') + m%60 + 'm'; };
-let dati, t = T.en, occupato = false;
+const valore = (id, v) => { if (document.activeElement !== $(id)) $(id).value = v; };
+let dati, t = T.en, scheda = 'home', coda = Promise.resolve();
 
-async function carica(extra) {
-  if (occupato) return;
-  occupato = true; $('aggiorna').disabled = true;
-  try {
-    const r = await fetch(API, {method:'POST', body: JSON.stringify({app:true, initData: tg.initData, ...extra})});
-    const d = await r.json();
-    if (!d.ok) throw new Error(d.errore || 'Access denied. Open the app from your bot.');
-    dati = d; disegna();
-  } catch (e) {
-    $('avviso').hidden = false;
-    $('avviso').textContent = '⚠️ ' + e.message;
-    if (dati) disegna(true);
-  }
-  occupato = false; $('aggiorna').disabled = false;
+// Le richieste partono una alla volta, così nessuna modifica va persa.
+function carica(extra) {
+  return coda = coda.then(async () => {
+    $('aggiorna').disabled = true;
+    $('aggiorna').classList.add('lavora'); $('progresso').classList.add('attivo');
+    try {
+      const r = await fetch(API, {method:'POST', body: JSON.stringify({app:true, initData: tg.initData, ...extra})});
+      const d = await r.json();
+      if (!d.ok) throw new Error(d.errore || 'Access denied. Open the app from your bot.');
+      dati = d; $('avviso').hidden = true; $('app').hidden = false; disegna();
+    } catch (e) {
+      $('avviso').hidden = false; $('avviso').textContent = '⚠️ ' + e.message;
+      if (dati) disegna();
+    }
+    $('avviso').classList.remove('carico');
+    $('aggiorna').disabled = false;
+    $('aggiorna').classList.remove('lavora'); $('progresso').classList.remove('attivo');
+  });
 }
 
-function disegna(conErrore) {
-  const imp = dati.impostazioni, i = dati.info;
-  t = T[imp.lang];
-  $('avviso').hidden = !conErrore; $('app').hidden = false;
-  document.querySelectorAll('[data-t]').forEach(e => e.textContent = t[e.dataset.t]);
-  $('copia').textContent = t.copia; $('aggiorna').textContent = t.aggiorna; $('lang').value = imp.lang; $('da').value = imp.da; $('a').value = imp.a;
+const ICONE = {
+ home:'M3 11l9-8 9 8M5 10v10h14V10', stat:'M4 20V10M10 20V4M16 20v-7M22 20H2', storico:'M12 7v5l3 2M3 12a9 9 0 1 0 3-6.7M3 4v4h4',
+ avvisi:'M6 9a6 6 0 0 1 12 0c0 7 3 7 3 9H3c0-2 3-2 3-9M10 21h4', discord:'M21 12a8 8 0 0 1-8 8H4l2-3a8 8 0 1 1 15-5M9 12h.01M15 12h.01',
+ server:'M4 7h10M18 7h2M4 17h2M10 17h10M16 5v4M8 15v4', afk:'M5 9h14v10H5zM12 9V5M9 14h.01M15 14h.01'};
+function cassetto(aperto) { $('menu').classList.toggle('aperto', aperto); $('velo').hidden = !aperto; }
 
-  $('testoStato').textContent = i ? i.stato : t.nd;
-  $('punto').style.background = !i ? 'var(--dim)' : i.stato === 'ONLINE' ? 'var(--g)' : 'var(--r)';
-  const parti = [];
-  if (dati.da) parti.push(t.da + ' ' + durata(Date.now() - dati.da));
-  if (i && i.stato === 'ONLINE') parti.push(t.giocatori + ' ' + i.presenti + '/' + i.massimo, i.versione);
-  $('dettagli').textContent = parti.join(' · ');
-  $('nomi').replaceChildren(...((i && i.nomi) || []).map(n => el('div', '• ' + n)));
+let mostrata, fineEntrata;
+// L'animazione parte solo quando si cambia scheda, non a ogni aggiornamento.
+function anima(nome) {
+  if (nome === mostrata) return;
+  mostrata = nome;
+  clearTimeout(fineEntrata);
+  document.querySelectorAll('[data-s]').forEach(s => s.classList.toggle('entra', s.dataset.s === nome));
+  fineEntrata = setTimeout(() => document.querySelector('[data-s].entra')?.classList.remove('entra'), 1000);
+}
 
-  $('oggi').textContent = durata(dati.oggi.totale);
-  $('sett').textContent = durata(dati.settimana.totale);
-  const massimo = Math.max(1, ...dati.giorni.map(g => g.ms));
-  $('grafico').replaceChildren(...dati.giorni.map(g => {
+function mostra(nome) {
+  scheda = nome;
+  anima(nome);
+  document.querySelectorAll('[data-s]').forEach(s => s.hidden = s.dataset.s !== nome);
+  $('nav').replaceChildren(...SCHEDE.map(k => {
+    const b = el('button', null, k === scheda ? 'attiva' : '');
+    b.innerHTML = '<svg viewBox="0 0 24 24"><path d="' + ICONE[k] + '"/></svg>';
+    b.append(el('span', t[k]));
+    b.onclick = () => { tg?.HapticFeedback?.selectionChanged(); mostra(k); cassetto(false); window.scrollTo(0, 0); };
+    return b;
+  }));
+}
+
+function colonne(id, giorni) {
+  const massimo = Math.max(1, ...giorni.map(g => g.ms));
+  $(id).replaceChildren(...giorni.map(g => {
     const col = el('div'), barra = el('i');
-    barra.style.height = (g.ms / massimo * 80) + '%';
+    barra.style.height = (g.ms / massimo * 82) + '%';
     col.title = durata(g.ms); col.append(barra, el('span', g.giorno));
     return col;
   }));
+}
 
-  $('log').replaceChildren(...(dati.log.length ? dati.log.map(r => {
-    const riga = el('div', null, 'riga');
-    riga.append(el('span', (r.stato === 'ONLINE' ? '🟢 ' : '🔴 ') + r.stato), el('span', r.quando, 'dim'));
-    return riga;
-  }) : [el('div', t.vuoto, 'dim')]));
+function riquadro(titolo, grande, piccolo) {
+  const c = el('div', null, 'card');
+  c.append(el('h2', titolo), el('b', grande), el('small', piccolo || ''));
+  return c;
+}
 
-  $('opzioni').replaceChildren(...['stato','player','notte','report'].map(k => {
-    const riga = el('label', null, 'riga'), box = el('input');
-    box.type = 'checkbox'; box.checked = imp[k];
-    box.onchange = () => { tg.HapticFeedback.selectionChanged(); carica({chiave:k, valore:box.checked}); };
-    riga.append(el('span', t[k]), box);
-    return riga;
+function interruttore(chiave, etichetta, acceso) {
+  const riga = el('label', null, 'riga'), box = el('input');
+  box.type = 'checkbox'; box.checked = acceso;
+  box.onchange = () => { tg.HapticFeedback.selectionChanged(); carica({chiave, valore:box.checked}); };
+  riga.append(el('span', etichetta), box);
+  return riga;
+}
+const riga = (sinistra, destra) => { const r = el('div', null, 'riga'); r.append(el('span', sinistra), el('span', destra, 'dim')); return r; };
+
+// Elenco di ruoli da accendere e spegnere con un tocco.
+function ruoli(id, imp) {
+  const lista = imp.ruoli || [], scelti = imp[id] || [];
+  if (!lista.length) {
+    $(id).replaceChildren(el('span', !imp.ruoli ? t.rVecchio : imp.ruoliErrore ? t.rErr + ' ' + imp.ruoliErrore : t.rVuoto, 'dim'));
+    return;
+  }
+  $(id).replaceChildren(...lista.map(r => {
+    const on = scelti.includes(r.id), b = el('button', null, on ? 'attiva' : ''), punto = el('i');
+    punto.style.background = r.colore ? '#' + r.colore.toString(16).padStart(6, '0') : '#99aab5';
+    b.append(punto, el('span', r.nome));
+    b.setAttribute('aria-pressed', on);
+    b.onclick = () => {
+      tg.HapticFeedback.selectionChanged();
+      const ora = dati.impostazioni[id];
+      // Aggiorna subito lo schermo, così due tocchi rapidi non si annullano.
+      dati.impostazioni[id] = ora.includes(r.id) ? ora.filter(x => x !== r.id) : [...ora, r.id];
+      ruoli(id, dati.impostazioni);
+      carica({chiave:id, valore:dati.impostazioni[id]});
+    };
+    return b;
   }));
 }
 
+function disegna() {
+  const imp = dati.impostazioni, i = dati.info;
+  t = T[imp.lang];
+  document.querySelectorAll('[data-t]').forEach(e => e.textContent = t[e.dataset.t]);
+  $('copia').textContent = t.copia;
+  const colore = !i ? 'var(--dim)' : i.stato === 'ONLINE' ? 'var(--g)' : 'var(--r)';
+  $('punto').style.background = colore;
+  $('punto').classList.toggle('vivo', i?.stato === 'ONLINE');
+  $('pillola').textContent = $('stato').textContent = i ? i.stato : t.nd;
+  $('stato').style.color = colore;
+  $('eroe').style.setProperty('--tinta', colore);
+  const acceso = i && i.stato === 'ONLINE';
+  $('dettagli').textContent = [dati.da ? t.da + ' ' + durata(Date.now() - dati.da) : '', dati.server].filter(Boolean).join(' · ');
+  $('nomi').replaceChildren(...((i && i.nomi) || []).map(n => el('span', n)));
+  const ultimo = dati.log[0];
+  $('riquadri').replaceChildren(
+    riquadro(t.giocatori, acceso ? i.presenti + '/' + i.massimo : '—'),
+    riquadro(t.versione, acceso && i.versione ? i.versione : '—'),
+    riquadro(t.oggiS, dati.oggi.sessioni, durata(dati.oggi.totale)),
+    riquadro(t.ultimo, ultimo ? ultimo.stato : '—', ultimo ? ultimo.quando : ''));
+  const quota = Math.min(100, Math.round(dati.oggi.totale / 864000));
+  $('percento').textContent = quota + '% · ' + durata(dati.oggi.totale);
+  $('barra').style.width = quota + '%';
+  colonne('mini', dati.giorni);
+  colonne('grafico', dati.giorni);
+  const canali = {telegram:'Telegram', discord:'Discord', both:t.entrambi};
+  $('sistema').replaceChildren(
+    riga(t.avvisiS, (imp.stato ? t.on : t.off) + ' · ' + canali[imp.canale]),
+    riga(t.notte, imp.notte ? imp.da + ' – ' + imp.a : t.off),
+    riga('Discord', imp.discord ? (dati.discord.errore ? '⚠️ ' + dati.discord.errore : t.si) : t.no),
+    riga(t.afk, dati.afk.on ? t.on : t.off));
+  $('numeri').replaceChildren(riga(t.sessioni + ' · ' + t.h24, dati.oggi.sessioni), riga(t.sessioni + ' · ' + t.g7, dati.settimana.sessioni), riga(t.media, durata(dati.settimana.totale / 7)));
+  $('log').replaceChildren(...(dati.log.length ? dati.log.map(r => riga((r.stato === 'ONLINE' ? '🟢 ' : '🔴 ') + r.stato, r.quando)) : [el('div', t.vuoto, 'dim')]));
+
+  $('opzioni').replaceChildren(...['stato','player','report','aggiornamenti'].map(k => interruttore(k, t[k], imp[k])));
+  $('boxNotte').replaceChildren(interruttore('notte', t.attivo, imp.notte));
+  valore('da', imp.da); valore('a', imp.a);
+
+  const d = dati.discord;
+  $('statoDiscord').textContent = (imp.discord ? t.si : t.no) + (d.errore ? ' · ' + t.problema + ' ' + d.errore : '') + (d.coda ? ' · ' + d.coda + ' ' + t.coda : '');
+  $('soloDiscord').hidden = !imp.discord; valore('modo', imp.modo);
+  $('guidaBot').hidden = imp.modo !== 'bot'; $('guidaHook').hidden = imp.modo === 'bot';
+  $('invito').hidden = !imp.invito; $('scollegaBot').hidden = !imp.botToken;
+  $('statoBot').textContent = imp.botErrore ? (imp.botErrore === 'token' ? t.botErrToken : t.botErr + ' ' + imp.botErrore) : !imp.botToken ? t.botNo : imp.botServer ? t.botAttivo : t.botPronto; $('nomeDiscord').parentElement.hidden = imp.modo === 'bot'; $('scollega').hidden = !imp.discord;
+  valore('canale', imp.canale); valore('menzione', imp.menzione); valore('nomeDiscord', imp.nomeDiscord);
+  ruoli('ruoliComandi', imp); ruoli('ruoliPing', imp);
+  $('aggiornaRuoli').hidden = !imp.botServer;
+  $('titoloDiscord').textContent = imp.discord ? t.si : t.no;
+  $('sottoDiscord').textContent = (imp.modo === 'bot' ? 'Bot' : 'Webhook') + ' · ' + canali[imp.canale];
+  $('boxPannello').replaceChildren(interruttore('pannello', t.pannello, imp.pannello));
+
+  valore('server', dati.server); valore('conferme', dati.conferme); valore('lang', imp.lang);
+  $('boxAfk').replaceChildren(interruttore('afk', t.attivo, dati.afk.on));
+  $('vistoAfk').textContent = dati.afk.visto ? t.afkVisto + ': ' + new Date(dati.afk.visto).toLocaleString(imp.lang) : t.afkMai;
+  mostra(scheda);
+}
+
 $('aggiorna').onclick = () => carica();
-['da','a'].forEach(k => $(k).onchange = e => carica({chiave:k, valore:e.target.value}));
-$('lang').onchange = e => carica({chiave:'lang', valore:e.target.value});
+$('apri').onclick = () => cassetto(true);
+$('velo').onclick = () => cassetto(false);
+['modo','da','a','canale','menzione','nomeDiscord','lang'].forEach(k => $(k).onchange = e => carica({chiave: k === 'lang' ? 'lang' : k, valore:e.target.value}));
+$('salva').onclick = async () => {
+  const server = $('server').value.trim().toLowerCase(), n = $('conferme').value;
+  await carica({chiave:'conferme', valore:n});
+  await carica({chiave:'server', valore:server});
+  if (dati.server !== server || String(dati.conferme) !== n) tg.showAlert(t.errore);
+};
+$('aggiornaRuoli').onclick = () => carica({chiave:'ruoli'});
+$('github').onclick = () => tg.openLink('https://github.com/Al3Dev/Minecraft-Monitors');
+$('invito').onclick = () => tg.openLink(dati.impostazioni.invito);
+$('collegaBot').onclick = async () => {
+  await carica({chiave:'tokenBot', valore:$('tokenBot').value.trim()});
+  $('tokenBot').value = '';
+};
+$('scollegaBot').onclick = () => carica({chiave:'tokenBot', valore:'off'});
+$('collega').onclick = async () => {
+  await carica({chiave:'discord', valore:$('hook').value.trim()});
+  if (dati.impostazioni.discord) $('hook').value = ''; else tg.showAlert(t.errore);
+};
+$('scollega').onclick = () => carica({chiave:'discord', valore:'off'});
+$('prova').onclick = async () => {
+  await carica({chiave:'prova'});
+  tg.showAlert(dati.discord.errore ? t.problema + ' ' + dati.discord.errore : t.inviato);
+};
 $('copia').onclick = async () => {
   try { await navigator.clipboard.writeText(dati.server); $('copia').textContent = t.copiato; }
   catch { $('copia').textContent = dati.server; }
@@ -121,9 +354,10 @@ $('copia').onclick = async () => {
 };
 
 if (tg && tg.initData) {
-  tg.ready(); tg.expand(); carica();
+  tg.ready(); tg.expand(); tg.setHeaderColor?.('#070a18'); tg.setBackgroundColor?.('#070a18'); carica();
   setInterval(() => { if (!document.hidden) carica(); }, 60000);
 } else {
+  $('avviso').classList.remove('carico');
   $('avviso').textContent = '🔒 Open this app from your Telegram bot.';
 }
 </script>

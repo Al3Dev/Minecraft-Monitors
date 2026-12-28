@@ -16,6 +16,9 @@ It runs for free on Google Apps Script, so your computer can stay off.
 - 📱 Telegram Mini App with chart and settings
 - 🌙 Do not disturb with custom hours
 - 🗓 Daily report (21:00)
+- 🎧 Discord alerts through a webhook or a real bot, with role permissions and role pings
+- 🚀 Announcements when a new release of this project is published
+- 🤖 Optional [AFK bot](afk-bot) for your own server
 - 🇬🇧 🇮🇹 English (default) and Italian
 
 ## How it works
@@ -42,6 +45,20 @@ Aternos can answer pings while the server is off, so the script also reads the s
 8. Fill in `URL_APP` (the `/exec` URL) and `URL_MINIAPP` (your site), save, and publish a **new version** of the deployment.
 9. Run the `avvia` function once and authorise it.
 
+## Discord
+
+**Webhook (simplest):** create a channel webhook and paste it in the Discord tab of the Mini App.
+
+**Bot:**
+1. Create an application in the [Discord Developer Portal](https://discord.com/developers/applications) and copy the bot token.
+2. Choose a long random secret. Put it in `CHIAVE_PONTE` (script) and in the Netlify variable `BRIDGE_SECRET`.
+3. Add the Netlify variable `SCRIPT_URL` with your `/exec` URL.
+4. Deploy `miniapp` **with its function**: link the repository in Netlify (base directory `miniapp`) or use the Netlify CLI. Set `API` in `index.html` first, for example in your own fork.
+5. In the Mini App paste the token, invite the bot, move its role up and type `/setup` in the alerts channel.
+6. Choose which roles can use commands and which roles to ping.
+
+Administrators can always use the commands; `/setup` and `/server` are for administrators only.
+
 After changing the code, always publish a new version of the deployment.
 
 ## Commands
@@ -57,6 +74,10 @@ After changing the code, always publish a new version of the deployment.
 | `/language` | `/lingua` | Change language |
 | `/help` | `/aiuto` | Main menu |
 | `/dnd` | `/nondisturbare` | Do not disturb hours |
+| `/channels` | `/canali` | Telegram, Discord or both |
+| `/discord` | `/discord` | Discord connection |
+| `/afk` | `/afk` | AFK bot |
+| `/github` | `/github` | Project page and latest version |
 
 ## Do not disturb
 
